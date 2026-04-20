@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Landing / Role Select -->
+  <div id="landing-screen" class="screen active">
+    <div class="card">
+      <div class="logo">📝</div>
+      <h1>Quiz Platform</h1>
+      <p>Choose how you want to continue</p>
+      <div class="role-buttons">
+        <button class="btn btn-admin" onclick="showScreen('admin-login-screen')">🔐 Admin Panel</button>
+        <button class="btn btn-user" onclick="showScreen('user-name-screen')">🎯 Take Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login -->
+  <div id="admin-login-screen" class="screen">
+    <div class="card">
+      <button class="back-btn" onclick="showScreen('landing-screen')">← Back</button>
+      <div class="logo">🔐</div>
+      <h1>Admin Login</h1>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admin-password" placeholder="Enter admin password" />
+      </div>
+      <div id="login-error" class="error-msg hidden">Incorrect password</div>
+      <button class="btn" onclick="adminLogin()">Login</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-screen" class="screen">
+    <div class="admin-header">
+      <h2>⚙️ Admin Panel</h2>
+      <button class="logout-btn" onclick="adminLogout()">Logout</button>
+    </div>
+
+    <div class="admin-body">
+      <!-- Add Question Tabs -->
+      <div class="card admin-card">
+        <div class="tab-bar">
+          <button class="tab-btn active" id="tab-single" onclick="switchTab('single')">➕ Single</button>
+          <button class="tab-btn" id="tab-bulk" onclick="switchTab('bulk')">📦 Bulk JSON</button>
+        </div>
+
+        <!-- Single -->
+        <div id="panel-single">
+          <div class="form-group">
+            <label>Question</label>
+            <textarea id="new-question" rows="3" placeholder="Type your question here..."></textarea>
+          </div>
+          <div id="options-inputs">
+            <div class="form-group">
+              <label>Option A</label>
+              <input type="text" class="opt-input" placeholder="Option A" />
+            </div>
+            <div class="form-group">
+              <label>Option B</label>
+              <input type="text" class="opt-input" placeholder="Option B" />
+            </div>
+            <div class="form-group">
+              <label>Option C</label>
+              <input type="text" class="opt-input" placeholder="Option C" />
+            </div>
+            <div class="form-group">
+              <label>Option D</label>
+              <input type="text" class="opt-input" placeholder="Option D" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Correct Answer</label>
+            <select id="correct-answer">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+          <div id="add-error" class="error-msg hidden">Please fill all fields</div>
+          <button class="btn" onclick="addQuestion()">Add Question</button>
+        </div>
+
+        <!-- Bulk JSON -->
+        <div id="panel-bulk" class="hidden">
+          <div class="json-format-box">
+            <div class="json-format-title">📄 Expected JSON Format</div>
+            <pre class="json-preview">[
+  {
+    "question": "What is 2 + 2?",
+    "options": ["3", "4", "5", "6"],
+    "answer": 1
+  },
+  {
+    "question": "Capital of France?",
+    "options": ["Berlin","Madrid","Paris","Rome"],
+    "answer": 2
+  }
+]</pre>
+            <p class="json-note">answer = index of correct option (0 = A, 1 = B, 2 = C, 3 = D)</p>
+          </div>
+
+          <!-- File Upload -->
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('json-file').click()">
+            <div class="upload-icon">📂</div>
+            <p>Click to upload a <strong>.json</strong> file</p>
+            <span>or paste JSON below</span>
+            <input type="file" id="json-file" accept=".json" style="display:none" onchange="handleFileUpload(event)" />
+          </div>
+
+          <div class="form-group" style="margin-top:14px">
+            <label>Or Paste JSON</label>
+            <textarea id="bulk-json" rows="7" placeholder='[{"question":"...","options":["A","B","C","D"],"answer":0}]'></textarea>
+          </div>
+
+          <div id="bulk-error" class="error-msg hidden"></div>
+          <div id="bulk-success" class="success-msg hidden"></div>
+
+          <div class="bulk-actions">
+            <button class="btn btn-outline" onclick="validateJSON()">🔍 Validate</button>
+            <button class="btn" onclick="importJSON()">⬆ Import</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question List -->
+      <div class="card admin-card">
+        <div class="list-header">
+          <h3>📋 Questions (<span id="q-count">0</span>)</h3>
+          <button class="clear-btn" onclick="clearAllQuestions()">🗑 Clear All</button>
+        </div>
+        <div id="question-list"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="card admin-card">
+        <div class="list-header">
+          <h3>📊 Participant Results (<span id="r-count">0</span>)</h3>
+          <button class="clear-btn" onclick="clearResults()">🗑 Clear</button>
+        </div>
+        <div id="results-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Name Entry -->
+  <div id="user-name-screen" class="screen">
+    <div class="card">
+      <button class="back-btn" onclick="showScreen('landing-screen')">← Back</button>
+      <div class="logo">👤</div>
+      <h1>Enter Your Name</h1>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="participant-name" placeholder="e.g. John Doe" />
+      </div>
+      <div id="name-error" class="error-msg hidden">Please enter your name</div>
+      <button class="btn" onclick="startQuiz()">Start Quiz →</button>
+    </div>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quiz-screen" class="screen">
+    <div class="quiz-header">
+      <div class="progress-info">
+        <span id="question-counter">Question 1 of 10</span>
+        <span id="score-tracker">Score: 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="card question-card">
+      <div class="question-number" id="question-number">01</div>
+      <h2 id="question-text">Question goes here</h2>
+      <div class="options" id="options-container"></div>
+      <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="result-screen" class="screen">
+    <div class="card result-card">
+      <div id="result-emoji" class="result-emoji">🎉</div>
+      <h1 id="result-title">Great Job!</h1>
+      <p id="participant-display" class="participant-name"></p>
+      <div class="score-circle">
+        <span id="final-score">0</span>
+        <small id="score-out-of">out of 10</small>
+      </div>
+      <p id="result-message"></p>
+      <div class="result-stats">
+        <div class="stat correct">
+          <span id="correct-count">0</span>
+          <label>Correct</label>
+        </div>
+        <div class="stat wrong">
+          <span id="wrong-count">0</span>
+          <label>Wrong</label>
+        </div>
+        <div class="stat percent">
+          <span id="percent-score">0%</span>
+          <label>Score</label>
+        </div>
+      </div>
+      <button class="btn" onclick="showScreen('landing-screen')">🏠 Home</button>
+    </div>
+  </div>
+
+  <!-- No Questions Screen -->
+  <div id="no-questions-screen" class="screen">
+    <div class="card" style="text-align:center">
+      <div class="logo">😕</div>
+      <h1>No Questions Yet</h1>
+      <p>The admin hasn't added any questions. Please check back later.</p>
+      <button class="btn" onclick="showScreen('landing-screen')">← Go Back</button>
+    </div>
+  </div>
+
+  <script src="quiz.js"></script>
+</body>
+</html>
